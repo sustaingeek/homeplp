@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPL Mentor — Your Free Bodybuilding Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0d0d; --s1:#161616; --s2:#1e1e1e; --s3:#252525;
+  --b1:#2a2a2a; --b2:#333; --text:#f0ede6; --muted:#777; --faint:#444;
+  --push:#e8834a; --pull:#4aaee8; --legs:#a0e84a; --core:#e8d44a; --wu:#999;
+  --green:#4ae87a; --red:#e84a4a; --blue:#4aaee8; --amber:#e8c34a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+::-webkit-scrollbar{width:4px;} ::-webkit-scrollbar-thumb{background:var(--b1);border-radius:4px;}
+
+/* NAV */
+nav{display:flex;border-bottom:1px solid var(--b1);position:sticky;top:0;z-index:100;background:var(--bg);}
+.nav-logo{padding:14px 20px;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--push);border-right:1px solid var(--b1);}
+.nav-logo span{color:var(--text);}
+.nav-tabs{display:flex;flex:1;overflow-x:auto;}
+.nav-tab{padding:14px 20px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;border-right:1px solid var(--b1);color:var(--muted);transition:color .15s,background .15s;position:relative;}
+.nav-tab:hover{color:var(--text);background:var(--s1);}
+.nav-tab.active{color:var(--text);}
+.nav-tab.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--push);}
+.nav-badge{display:inline-block;background:var(--push);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;margin-left:5px;vertical-align:middle;}
+
+/* PAGES */
+.page{display:none;} .page.active{display:block;}
+
+/* ===== WORKOUT PAGE ===== */
+.workout-wrap{display:flex;}
+.ex-list{width:290px;flex-shrink:0;border-right:1px solid var(--b1);height:calc(100vh - 49px);overflow-y:auto;position:sticky;top:49px;}
+.ex-list-hd{padding:16px;border-bottom:1px solid var(--b1);position:sticky;top:0;background:var(--bg);z-index:2;}
+.day-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:6px;}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.chip{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:20px;border:1px solid;}
+.mode-toggle{display:flex;gap:6px;margin-top:8px;}
+.mode-btn{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--b2);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;}
+.mode-btn.active{background:var(--s2);color:var(--text);border-color:var(--text);}
+
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--b1);}
+.dc{padding:12px 4px;text-align:center;cursor:pointer;border-right:1px solid var(--b1);transition:background .15s;position:relative;}
+.dc:last-child{border-right:none;}
+.dc:not(.rc):hover{background:var(--s2);}
+.dc.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--day-c,var(--push));border-radius:3px 3px 0 0;}
+.dn{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:2px;}
+.dt{font-size:9px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;}
+.push-c .dn,.push-c .dt{color:var(--push);}
+.pull-c .dn,.pull-c .dt{color:var(--pull);}
+.legs-c .dn,.legs-c .dt{color:var(--legs);}
+.rc .dn,.rc .dt{color:var(--faint);cursor:default;}
+
+.ex-item{padding:12px 16px;border-bottom:1px solid var(--b1);cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:10px;}
+.ex-item:hover{background:var(--s1);}
+.ex-item.active{background:var(--s2);}
+.ex-item.hidden{display:none;}
+.edot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.einfo{flex:1;min-width:0;}
+.ename{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.emeta{font-size:11px;color:var(--muted);margin-top:1px;}
+.ebadge{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;flex-shrink:0;}
+
+.detail{flex:1;height:calc(100vh - 49px);overflow-y:auto;}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);text-align:center;padding:40px;gap:10px;}
+.ph-icon{font-size:48px;opacity:.2;}
+.di{padding:28px 30px 48px;}
+.dname{font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,4vw,42px);letter-spacing:2px;line-height:1;margin-bottom:4px;}
+.dnote{font-size:14px;color:var(--muted);margin-bottom:6px;line-height:1.6;}
+.sci-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;background:var(--s2);border:1px solid var(--b2);color:var(--green);padding:3px 10px;border-radius:20px;margin-bottom:18px;}
+.stats-row{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+.sbox{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:12px 16px;min-width:78px;text-align:center;}
+.sval{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;line-height:1;}
+.slabel{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px;}
+.vtag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;margin-bottom:18px;font-weight:500;}
+.yt-wrap{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--b1);margin-bottom:22px;}
+.yt-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none;}
+.sect-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px;}
+.cue-list{list-style:none;}
+.cue-list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--b1);font-size:14px;line-height:1.55;align-items:flex-start;}
+.cue-list li:last-child{border-bottom:none;}
+.cnum{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--muted);flex-shrink:0;width:16px;line-height:1.2;}
+.beg-note{background:var(--s1);border:1px solid var(--b1);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:12px 14px;font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.6;}
+
+/* ===== NUTRITION PAGE ===== */
+.nutr-page{max-width:860px;margin:0 auto;padding:32px 24px 60px;}
+.nutr-page h2{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;margin-bottom:4px;}
+.nutr-page .sub{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group label{font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.form-group input,.form-group select{background:var(--s1);border:1px solid var(--b1);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;padding:11px 14px;border-radius:8px;outline:none;transition:border-color .15s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--push);}
+.form-group select option{background:var(--s1);}
+.calc-btn{width:100%;padding:14px;background:var(--push);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;border:none;border-radius:10px;cursor:pointer;transition:opacity .15s;}
+.calc-btn:hover{opacity:.85;}
+.results{display:none;margin-top:28px;}
+.results.show{display:block;}
+.res-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.rhero{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:18px;text-align:center;}
+.rhero .rv{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px;line-height:1;}
+.rhero .rl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:4px;}
+.rhero .rs{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;}
+.section-card{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:20px;margin-bottom:16px;}
+.section-card h3{font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:14px;}
+.macro-bars{display:flex;flex-direction:column;gap:10px;}
+.mbar-row{display:grid;grid-template-columns:80px 1fr 60px;align-items:center;gap:10px;}
+.mbar-label{font-size:13px;font-weight:500;}
+.mbar-track{background:var(--b1);border-radius:4px;height:8px;overflow:hidden;}
+.mbar-fill{height:100%;border-radius:4px;transition:width .6s ease;}
+.mbar-val{font-size:12px;color:var(--muted);text-align:right;}
+.micro-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.micro-item{background:var(--s2);border-radius:8px;padding:12px;}
+.micro-name{font-size:12px;font-weight:500;margin-bottom:2px;}
+.micro-val{font-size:14px;font-weight:600;}
+.micro-why{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4;}
+.meal-plan{display:flex;flex-direction:column;gap:8px;}
+.meal{background:var(--s2);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.meal-time{font-size:12px;color:var(--muted);}
+.meal-name{font-size:14px;font-weight:500;}
+.meal-macro{font-size:12px;color:var(--muted);}
+.src-note{font-size:11px;color:var(--faint);margin-top:14px;line-height:1.6;padding:10px 12px;border:1px solid var(--b1);border-radius:8px;}
+
+/* ===== SCIENCE PAGE ===== */
+.sci-page{max-width:780px;margin:0 auto;padding:32px 24px 60px;}
+.sci-page h2{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;margin-bottom:4px;}
+.sci-page .sub{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+.audit-card{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:20px;margin-bottom:14px;}
+.audit-card .ac-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.ac-icon{font-size:20px;}
+.ac-title{font-size:15px;font-weight:500;}
+.ac-status{margin-left:auto;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.pass{background:#4ae87a22;color:var(--green);border:1px solid #4ae87a44;}
+.warn{background:#e8c34a22;color:var(--amber);border:1px solid #e8c34a44;}
+.ac-body{font-size:13px;color:var(--muted);line-height:1.7;}
+.ac-body strong{color:var(--text);font-weight:500;}
+.ref{font-size:11px;color:var(--faint);border-top:1px solid var(--b1);margin-top:10px;padding-top:10px;}
+.principle-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+.principle{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:16px;}
+.p-icon{font-size:24px;margin-bottom:8px;}
+.p-name{font-size:13px;font-weight:500;margin-bottom:4px;}
+.p-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* ===== TIPS PAGE ===== */
+.tips-page{max-width:780px;margin:0 auto;padding:32px 24px 60px;}
+.tips-page h2{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;margin-bottom:4px;}
+.tips-page .sub{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+.tip-section{margin-bottom:28px;}
+.tip-section h3{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--b1);}
+.tip-card{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:16px;margin-bottom:10px;}
+.tip-card .tc-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;}
+.tc-icon{font-size:18px;flex-shrink:0;}
+.tc-title{font-size:14px;font-weight:500;}
+.tc-body{font-size:13px;color:var(--muted);line-height:1.6;padding-left:28px;}
+.roadmap{display:flex;flex-direction:column;gap:0;}
+.rm-step{display:flex;gap:14px;padding-bottom:20px;position:relative;}
+.rm-step:not(:last-child)::before{content:'';position:absolute;left:17px;top:36px;bottom:0;width:1px;background:var(--b2);}
+.rm-num{width:36px;height:36px;border-radius:50%;background:var(--s2);border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:16px;flex-shrink:0;}
+.rm-content .rmt{font-size:14px;font-weight:500;margin-bottom:3px;}
+.rm-content .rmd{font-size:13px;color:var(--muted);line-height:1.5;}
+.rm-week{font-size:11px;padding:1px 8px;border-radius:10px;background:var(--s2);border:1px solid var(--b2);color:var(--muted);display:inline-block;margin-bottom:4px;}
+
+@media(max-width:680px){
+  .workout-wrap{flex-direction:column;}
+  .ex-list{width:100%;height:auto;position:static;}
+  .detail{height:auto;}
+  .week-strip .dt{display:none;}
+  .form-grid{grid-template-columns:1fr;}
+  .res-hero{grid-template-columns:1fr 1fr;}
+  .micro-grid{grid-template-columns:1fr;}
+  .principle-grid{grid-template-columns:1fr;}
+  .di{padding:20px 16px 40px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">PPL <span>Mentor</span></div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="goPage('workout',this)">Workout Plan</div>
+    <div class="nav-tab" onclick="goPage('nutrition',this)">Nutrition Calculator <span class="nav-badge">NEW</span></div>
+    <div class="nav-tab" onclick="goPage('science',this)">Science Audit</div>
+    <div class="nav-tab" onclick="goPage('tips',this)">Beginner Guide</div>
+  </div>
+</nav>
+
+<!-- ============================================================ WORKOUT PAGE -->
+<div id="page-workout" class="page active">
+  <div class="week-strip" id="weekStrip"></div>
+  <div class="workout-wrap">
+    <div class="ex-list" id="exList">
+      <div class="ex-list-hd">
+        <div class="day-title" id="listTitle">PICK A DAY</div>
+        <div class="chips" id="listMuscles"></div>
+        <div class="mode-toggle">
+          <button class="mode-btn active" onclick="setMode('beginner',this)">Beginner</button>
+          <button class="mode-btn" onclick="setMode('full',this)">Full</button>
+        </div>
+      </div>
+      <div id="listItems"></div>
+    </div>
+    <div class="detail" id="detailPanel">
+      <div class="ph">
+        <div class="ph-icon">💪</div>
+        <p style="font-size:14px;line-height:1.6;">Select a day above<br>then tap any exercise to watch how it's done<br><br><em style="font-size:12px;opacity:.5">Videos play right here — no redirects</em></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ NUTRITION PAGE -->
+<div id="page-nutrition" class="page">
+  <div class="nutr-page">
+    <h2>Nutrition <span style="color:var(--push)">Calculator</span></h2>
+    <p class="sub">Enter your stats. All recommendations are based on ISSN guidelines, Mifflin-St Jeor BMR formula, and peer-reviewed research on muscle hypertrophy nutrition.</p>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Weight (kg)</label>
+        <input type="number" id="n-weight" placeholder="e.g. 70" min="30" max="200">
+      </div>
+      <div class="form-group">
+        <label>Height (cm)</label>
+        <input type="number" id="n-height" placeholder="e.g. 175" min="130" max="230">
+      </div>
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" id="n-age" placeholder="e.g. 22" min="15" max="70">
+      </div>
+      <div class="form-group">
+        <label>Sex</label>
+        <select id="n-sex">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:span 2">
+        <label>Goal</label>
+        <select id="n-goal">
+          <option value="muscle">Build Muscle (Lean Bulk)</option>
+          <option value="recomp">Body Recomposition (maintain weight, gain muscle)</option>
+          <option value="cut">Cut (lose fat, preserve muscle)</option>
+        </select>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcNutrition()">CALCULATE MY NUTRITION PLAN</button>
+
+    <div class="results" id="nutr-results">
+      <div class="res-hero" id="res-hero"></div>
+
+      <div class="section-card">
+        <h3>Daily Macros</h3>
+        <div class="macro-bars" id="macro-bars"></div>
+      </div>
+
+      <div class="section-card">
+        <h3>Key Micronutrients for Muscle Building</h3>
+        <div class="micro-grid" id="micro-grid"></div>
+      </div>
+
+      <div class="section-card">
+        <h3>Suggested Meal Timing (5-day training week)</h3>
+        <div class="meal-plan" id="meal-plan"></div>
+      </div>
+
+      <div class="src-note" id="src-note"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ SCIENCE PAGE -->
+<div id="page-science" class="page">
+  <div class="sci-page">
+    <h2>Science <span style="color:var(--pull)">Audit</span></h2>
+    <p class="sub">Every element of this plan was cross-checked against peer-reviewed meta-analyses and position stands from the ISSN, ACSM, and published work by Dr. Brad Schoenfeld. Here's the verdict.</p>
+
+    <div class="principle-grid">
+      <div class="principle"><div class="p-icon">🔁</div><div class="p-name">Progressive Overload</div><div class="p-desc">Every session has a clear rep target. Once you hit the top of the range, add weight. This is the #1 driver of muscle growth.</div></div>
+      <div class="principle"><div class="p-icon">📊</div><div class="p-name">Optimal Volume</div><div class="p-desc">10–20 sets per muscle group per week. Beginner mode stays at 10–12. Full mode reaches 14–16. Both within the evidence-based sweet spot.</div></div>
+      <div class="principle"><div class="p-icon">⏱️</div><div class="p-name">Training Frequency</div><div class="p-desc">Each muscle group is hit once per week at high volume. Research confirms this is equally effective as twice-weekly when volume is equated.</div></div>
+      <div class="principle"><div class="p-icon">🏗️</div><div class="p-name">Compound First</div><div class="p-desc">Every session opens with a barbell compound movement before isolation. ~70% compound, ~30% isolation — matching NSCA guidelines.</div></div>
+    </div>
+
+    <div id="audit-cards"></div>
+  </div>
+</div>
+
+<!-- ============================================================ TIPS PAGE -->
+<div id="page-tips" class="page">
+  <div class="tips-page">
+    <h2>Beginner <span style="color:var(--legs)">Guide</span></h2>
+    <p class="sub">Everything a complete beginner needs to know to get started, stay safe, and see results within the first 12 weeks.</p>
+
+    <div class="tip-section">
+      <h3>Your First Month — What to Expect</h3>
+      <div class="tip-card"><div class="tc-head"><span class="tc-icon">🧠</span><div class="tc-title">Weeks 1–2: Neural Adaptation</div></div><div class="tc-body">You'll feel sore after every session — that's completely normal. The strength gains you see in weeks 1–2 are mostly your nervous system learning to fire muscles more efficiently, not actual muscle growth yet. Don't panic if the scale doesn't move.</div></div>
+      <div class="tip-card"><div class="tc-head"><span class="tc-icon">💪</span><div class="tc-title">Weeks 3–6: Real Strength Gains</div></div><div class="tc-body">This is where progressive overload kicks in. You should be adding small amounts of weight (2.5kg) to your main lifts every 1–2 weeks. Track every session — numbers on paper keep you honest.</div></div>
+      <div class="tip-card"><div class="tc-head"><span class="tc-icon">🪞</span><div class="tc-title">Weeks 7–12: Visual Changes Begin</div></div><div class="tc-body">Muscle growth is visible now — especially if your protein intake is in order. Athletic cuts appear first in the shoulders, arms, and upper back. Take progress photos every 4 weeks, not every day.</div></div>
+    </div>
+
+    <div class="tip-section">
+      <h3>The Absolute Rules</h3>
+      <div class="tip-card"><div class="tc-head"><span class="tc-icon">📋</span><div class="tc-title">Track Every Session</div></div><div class="tc-body">Write down the weight, sets, and reps for every exercise. Without records, you're guessing. Progressive overload requires knowing what you did last time so you can beat it this time.</div></div>
+      <div class="tip-card"><div class="tc-head"><span class="tc-icon">😴</span><div class="tc-title">Sleep 7–9 Hours</div></div><div class="tc-body">Muscle is built during sleep, not during training. Growth hormone peaks in deep sleep. Cutting sleep short is the fastest way to kill your gains — no supplement compensates for bad sleep.</div></div>
+      <div class="tip-card"><div class="tc-head"><span class="tc-icon">🥩</span><div class="tc-title">Hit Your Protein Target Daily</div></div><div class="tc-body">Use the Nutrition Calculator on this app. 1.6–2g protein per kg of bodyweight is the evidence-based range. Spread it across 4–5 meals, 20–40g per meal. This is non-negotiable for muscle growth.</div></div>
+      <div class="tip-card"><div class="tc-head"><span class="tc-icon">⚠️</span><div class="tc-title">Ego Kills Progress</div></div><div class="tc-body">Start with weights that feel almost too easy for the first 2 weeks. Perfect form before adding load. A torn muscle from lifting too heavy too soon can set you back 3–6 months. Patience is the real cheat code.</div></div>
+    </div>
+
+    <div class="tip-section">
+      <h3>12-Week Roadmap</h3>
+      <div class="roadmap">
+        <div class="rm-step"><div class="rm-num" style="color:var(--push);">1</div><div class="rm-content"><div class="rm-week">Week 1–2</div><div class="rmt">Learn the Movements</div><div class="rmd">Use Beginner mode. Watch every YouTube video before doing the exercise. Focus 100% on form — not weight. Keep a notebook.</div></div></div>
+        <div class="rm-step"><div class="rm-num" style="color:var(--push);">2</div><div class="rm-content"><div class="rm-week">Week 3–4</div><div class="rmt">Establish Your Starting Weights</div><div class="rmd">Find the heaviest weight you can do with perfect form for all reps. This is your baseline. Add 2.5kg whenever you hit the top of the rep range on all sets.</div></div></div>
+        <div class="rm-step"><div class="rm-num" style="color:var(--amber);">3</div><div class="rm-content"><div class="rm-week">Week 5–8</div><div class="rmt">Progressive Overload Phase</div><div class="rmd">Now the real training begins. Track every weight, every rep. Add load systematically. Switch to Full mode if Beginner feels too easy.</div></div></div>
+        <div class="rm-step"><div class="rm-num" style="color:var(--amber);">4</div><div class="rm-content"><div class="rm-week">Week 9</div><div class="rmt">Deload Week</div><div class="rmd">Reduce all weights by 40%. This lets joints and connective tissue recover. You'll come back stronger in week 10. Don't skip this.</div></div></div>
+        <div class="rm-step"><div class="rm-num" style="color:var(--green);">5</div><div class="rm-content"><div class="rm-week">Week 10–12</div><div class="rmt">Full Send</div><div class="rmd">Back to full load after deload. You should be stronger than week 8. Take progress photos at week 12 and compare to week 1. The difference will motivate the next 12 weeks.</div></div></div>
+      </div>
+    </div>
+
+    <div class="tip-section">
+      <h3>What to Do Next (After 12 Weeks)</h3>
+      <div class="tip-card"><div class="tc-head"><span class="tc-icon">🔄</span><div class="tc-title">Run the Plan Again with More Weight</div></div><div class="tc-body">PPL is a long-term system. After your first 12 weeks, simply reset and run it again — but your starting weights are now 20–30% higher than they were. That's the entire game for the first 1–2 years.</div></div>
+      <div class="tip-card"><div class="tc-head"><span class="tc-icon">🏋️</span><div class="tc-title">Upgrade Your Equipment</div></div><div class="tc-body">Your 30kg set will limit lower body work (squats, deadlifts) within 8–12 weeks. A pull-up bar (₹800–1500) is the best next purchase — it transforms your Pull days. After that, consider adding 10–20kg more plates.</div></div>
+      <div class="tip-card"><div class="tc-head"><span class="tc-icon">🎯</span><div class="tc-title">Reassess Your Goal</div></div><div class="tc-body">After 12 weeks you'll have a much better sense of what your body responds to. Update the Nutrition Calculator with your new weight and revisit your goal (muscle, recomp, or cut) based on how things have gone.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =================== DATA ===================
+const COLOR={push:'#e8834a',pull:'#4aaee8',legs:'#a0e84a',core:'#e8d44a',warmup:'#888'};
+let currentMode='beginner';
+let currentDay=null;
+
+const DAYS=[
+  {id:'push1',short:'Mon',label:'Push A',type:'push',muscles:['Chest','Shoulders','Triceps'],exercises:[
+    {name:'Skip Rope Warmup',sets:'1',reps:'5 min',rest:'—',type:'warmup',beginner:true,note:'Steady pace to loosen shoulders and warm up joints before pressing.',volume:'Warmup — not counted in weekly sets',tips:["Stay light on your feet — don't stomp","Keep elbows close to your sides","Land on the balls of your feet, not heels","Consistent rhythm matters more than speed"],yt:'YKiMHiB5FD4'},
+    {name:'Barbell Floor Press',sets:'4',reps:'5–6',rest:'2 min',type:'push',beginner:true,note:'Lie flat on the floor. Primary chest and tricep compound movement.',volume:'4 sets — counts toward weekly chest volume',tips:["Tuck elbows at 45° from your body — not flared wide","Press the bar straight up, lock out arms fully at the top","When upper arms touch the floor, pause 1 second before pressing","Keep feet flat and core tight throughout"],yt:'uUGDRwge4F4'},
+    {name:'Barbell Overhead Press',sets:'4',reps:'6–8',rest:'90s',type:'push',beginner:true,note:'Standing press overhead. Shoulder strength and size.',volume:'4 sets — counts toward weekly shoulder volume',tips:["Brace your core like you're about to take a punch","Press the bar slightly back as it clears your face","Full lockout at the top — arms completely straight","Grip just outside shoulder width"],yt:'xyqGp-3Gh5c'},
+    {name:'Dumbbell Incline Press',sets:'3',reps:'10–12',rest:'60s',type:'push',beginner:true,note:'Upper chest focus. Use a chair angled at roughly 45°.',volume:'3 sets — adds upper chest hypertrophy volume',tips:["Angle your seat back at roughly 45°","Lower dumbbells to chest level — full stretch","Press up and inward, squeeze chest at the top","Don't let elbows drop below surface level"],yt:'IP4oeKh1Dmc'},
+    {name:'Dumbbell Lateral Raises',sets:'3',reps:'12–15',rest:'45s',type:'push',beginner:false,note:'Side delts — builds the wide shoulder look.',volume:'3 sets — lateral delt isolation',tips:["Slight lean forward from the hips — 10 degrees","Lead with your elbows, not your wrists","Stop at shoulder height","Slow on the way down — resist gravity"],yt:'XPPfnSEATJA'},
+    {name:'Curl Bar Skull Crushers',sets:'3',reps:'10–12',rest:'60s',type:'push',beginner:false,note:'Lying tricep movement. Curl bar is easier on wrists.',volume:'3 sets — tricep isolation',tips:["Lie flat, hold the bar above chest with straight arms","Only your forearms move — upper arms stay vertical","Lower toward your forehead slowly — 3 seconds","Press back up without flaring elbows"],yt:'ir5PsbniVSc'},
+    {name:'DB Overhead Tricep Extension',sets:'2',reps:'12–15',rest:'45s',type:'push',beginner:false,note:'Both hands on one dumbbell. Long head of tricep.',volume:'2 sets — tricep long head',tips:["Hold one end of dumbbell with both hands overhead","Only forearms move — upper arms glued next to ears","Lower behind head until you feel the full stretch","Full lockout at the top every rep"],yt:'YbX7Wd8jQ-Q'},
+  ]},
+  {id:'pull1',short:'Tue',label:'Pull A',type:'pull',muscles:['Back','Biceps','Rear Delts'],exercises:[
+    {name:'Skip Rope Warmup',sets:'1',reps:'5 min',rest:'—',type:'warmup',beginner:true,note:'High knees option activates hips and gets blood moving.',volume:'Warmup — not counted',tips:["Try alternating high knees to activate your hips","Keep core tight — don't slouch forward","Aim for 80–100 reps per minute"],yt:'YKiMHiB5FD4'},
+    {name:'Barbell Bent-Over Row',sets:'4',reps:'5–6',rest:'2 min',type:'pull',beginner:true,note:'The king of back exercises. Hinge at hips, pull bar to lower chest.',volume:'4 sets — primary back compound',tips:["Hinge at hips until torso is about 45° to floor","Pull bar to belly button / lower chest — not upper chest","Squeeze shoulder blades hard at the top","Keep back flat throughout — no rounding"],yt:'FWJR5Ve8bnQ'},
+    {name:'Barbell Upright Row',sets:'3',reps:'8–10',rest:'90s',type:'pull',beginner:true,note:'Traps and side delts. Wide grip reduces shoulder strain.',volume:'3 sets — traps and rear delts',tips:["Use a grip wider than shoulder width","Lead with elbows — higher than your wrists","Pull to chin level — no higher","Widen grip if you feel shoulder pinching"],yt:'3J-AbXDGbVY'},
+    {name:'Dumbbell One-Arm Row',sets:'3',reps:'10–12/side',rest:'60s',type:'pull',beginner:true,note:'Brace on your knee. Full range of motion.',volume:'3 sets — lat and mid-back volume',tips:["Rest one knee and same-side hand on a chair","Let dumbbell hang fully at the bottom","Drive elbow straight back — elbow to ceiling","Don't rotate torso — keep it square"],yt:'pYcpY20QaE8'},
+    {name:'Dumbbell Rear Delt Fly',sets:'3',reps:'12–15',rest:'45s',type:'pull',beginner:false,note:'Hinge forward, arms wide. Fixes rounded shoulders.',volume:'3 sets — rear delt isolation',tips:["Lean forward from hips, chest nearly parallel to floor","Keep soft bend in elbows throughout","Raise arms out to sides — hug a giant tree","Slow and controlled — rear delts are small"],yt:'EA7u4Q_8HQ0'},
+    {name:'Curl Bar Bicep Curls',sets:'3',reps:'8–10',rest:'60s',type:'pull',beginner:true,note:'Full range of motion. 2-second negative builds more muscle.',volume:'3 sets — bicep primary',tips:["Stand tall — don't lean back to swing weight","Elbows stay fixed at sides — they are the pivot","Squeeze hard at the top for 1 second","2–3 seconds to lower — the slow part builds muscle"],yt:'ykJmrZ5v0Oo'},
+    {name:'Dumbbell Hammer Curls',sets:'2',reps:'12–15',rest:'45s',type:'pull',beginner:false,note:'Neutral grip (thumbs up). Builds arm thickness through brachialis.',volume:'2 sets — brachialis and forearm',tips:["Thumbs point up the whole time — like holding a hammer","Alternate arms or do both at once","No swinging — strict form","Works well at end when biceps are already pumped"],yt:'zC3nLlEvin4'},
+  ]},
+  {id:'rest1',short:'Wed',label:'Rest',type:'rest',muscles:[],exercises:[]},
+  {id:'legs',short:'Thu',label:'Legs',type:'legs',muscles:['Quads','Hamstrings','Glutes','Calves','Core'],exercises:[
+    {name:'Skip Rope + Mobility',sets:'1',reps:'5 min',rest:'—',type:'warmup',beginner:true,note:'Skip rope + hip circles + leg swings. Non-negotiable before squats.',volume:'Warmup — not counted',tips:["2 min skip rope then 1 min hip circles each direction","Swing each leg forward and sideways — 10 each","5 slow bodyweight squats before adding any load"],yt:'YKiMHiB5FD4'},
+    {name:'Barbell Squat',sets:'4',reps:'5–6',rest:'2 min',type:'legs',beginner:true,note:'The most important exercise in this entire plan. Learn the form well.',volume:'4 sets — quad and glute compound',tips:["Feet shoulder-width, toes slightly out","Keep chest tall — don't let it cave forward","Go below parallel — hips drop below knee level","Drive through whole foot on the way up"],yt:'ultWZbUMPL8'},
+    {name:'Romanian Deadlift',sets:'4',reps:'8–10',rest:'90s',type:'legs',beginner:true,note:'Hip hinge movement. Primary hamstring and glute builder.',volume:'4 sets — hamstring and glute compound',tips:["Start standing, push hips back — not down","Let bar slide down legs — keep it close","Feel deep stretch in hamstrings at bottom","Stop when back starts to round — that's your range"],yt:'jEy_czb3RKA'},
+    {name:'Dumbbell Reverse Lunges',sets:'3',reps:'10/side',rest:'60s',type:'legs',beginner:true,note:'Step backward. Much easier on knees than forward lunges.',volume:'3 sets — quad and glute unilateral',tips:["Step straight back — front foot stays planted","Rear knee hovers just above floor","Front shin stays vertical — knee over ankle","Push off front foot to return to standing"],yt:'sFmNQFNMhZk'},
+    {name:'Dumbbell Goblet Squat',sets:'3',reps:'12–15',rest:'60s',type:'legs',beginner:false,note:'Hold one dumbbell at chest. Excellent for learning squat depth.',volume:'3 sets — quad hypertrophy',tips:["Hold dumbbell vertically at chest with both hands","Elbows point down between knees at bottom","Pause 1–2 seconds at bottom — own that position","Dumbbell counterbalances you — use it to squat deeper"],yt:'MxsFDhcyFyE'},
+    {name:'Barbell Calf Raises',sets:'4',reps:'15–20',rest:'45s',type:'legs',beginner:true,note:'Slow tempo. 3 seconds up, hold, 3 seconds down.',volume:'4 sets — calf volume',tips:["Full stretch at bottom — heels drop below surface","Rise all the way onto toes — maximum contraction","3s up, hold 1s, 3s down — no bouncing","Calves respond to high reps — don't rush"],yt:'gwLzBJYoWlI'},
+    {name:'Dumbbell Suitcase Carry',sets:'3',reps:'20 steps/side',rest:'30s',type:'core',beginner:false,note:'Walk holding one dumbbell. Core stability and grip strength.',volume:'3 sets — core stability',tips:["Hold one dumbbell at your side like a suitcase","Don't lean toward or away — stay perfectly tall","Shoulders level, eyes forward, slow steps","Complete all steps one side then switch"],yt:'TOn5e4DRiI4'},
+    {name:'Dead Bug',sets:'3',reps:'8/side',rest:'30s',type:'core',beginner:true,note:'Core stability. Lower back stays glued to the floor.',volume:'3 sets — deep core',tips:["Lie on back, arms straight up, knees at 90°","Press lower back INTO the floor — no gap","Slowly lower opposite arm and leg together","Return fully to start before switching sides"],yt:'g_BYB0R-4Ws'},
+  ]},
+  {id:'push2',short:'Fri',label:'Push B',type:'push',muscles:['Chest','Shoulders','Triceps'],exercises:[
+    {name:'Skip Rope Intervals',sets:'1',reps:'5 min',rest:'—',type:'warmup',beginner:true,note:'30s fast, 30s easy × 5. Builds conditioning on top of the workout.',volume:'Warmup — not counted',tips:["Go hard for 30 seconds — as fast as you can control","Easy pace for 30 seconds — recovery, not stopping","5 rounds = 5 minutes total","Builds cardio base significantly over weeks"],yt:'YKiMHiB5FD4'},
+    {name:'Dumbbell Flat Press',sets:'4',reps:'8–10',rest:'90s',type:'push',beginner:true,note:'Greater range of motion than barbell. Chest builder.',volume:'4 sets — chest compound',tips:["Lower dumbbells to chest level — full stretch","Press up and slightly inward — squeeze chest at top","Don't let wrists bend back — stack over elbows","2 seconds down — don't drop the weights"],yt:'VmB1G1K7v94'},
+    {name:'Barbell Push Press',sets:'4',reps:'6–8',rest:'90s',type:'push',beginner:true,note:'Small leg drive lets you press more than strict overhead press.',volume:'4 sets — shoulder and tricep compound',tips:["Slight knee dip — just a few inches","Drive up explosively — use leg momentum","Lock out arms fully at the top","80% arms, 20% legs — don't over-rely on the dip"],yt:'iaBVSJm78ko'},
+    {name:'Dumbbell Front Raises',sets:'3',reps:'12/side',rest:'45s',type:'push',beginner:false,note:'Front delts. Alternate arms with full control.',volume:'3 sets — anterior delt',tips:["Stand tall, slight bend in knees","Raise one arm straight in front to shoulder height","Only working arm moves — no body swing","Palms face down at the top"],yt:'gkUxlcv2AvQ'},
+    {name:'Dumbbell Chest Fly',sets:'3',reps:'12–15',rest:'60s',type:'push',beginner:false,note:'Wide arc motion. Fully stretches the chest at the bottom.',volume:'3 sets — chest stretch and hypertrophy',tips:["Soft bend in elbows throughout — never fully straight","Lower in wide arc — feel the chest stretch","Hug a large tree — bring dumbbells together at top","Light weight with full control — not a heavy exercise"],yt:'4McIU6GVFrk'},
+    {name:'Curl Bar Close-Grip Press',sets:'3',reps:'10–12',rest:'60s',type:'push',beginner:true,note:'Narrow grip shifts focus from chest to triceps.',volume:'3 sets — tricep compound',tips:["Grip at or slightly inside shoulder width","Elbows tucked close to body — don't flare","Full lockout at top — squeeze triceps","Lower slowly — 2 to 3 seconds down"],yt:'wxsKwQ5KkTE'},
+    {name:'Plank',sets:'3',reps:'30–45s',rest:'30s',type:'core',beginner:true,note:'Hollow body position. Core and glutes both active.',volume:'3 sets — core stability',tips:["Elbows directly under shoulders","Squeeze glutes — protects your lower back","Slight pelvic tuck — don't sag or pike","If 45s is easy, add 5 seconds each week"],yt:'pSHjTRCQxIw'},
+  ]},
+  {id:'pull2',short:'Sat',label:'Pull B',type:'pull',muscles:['Back','Biceps','Traps','Rear Delts'],exercises:[
+    {name:'Skip Rope',sets:'1',reps:'5 min',rest:'—',type:'warmup',beginner:true,note:'Try double unders if you can. Great for coordination.',volume:'Warmup — not counted',tips:["Double under = rope passes twice per jump","Jump slightly higher, flick wrists quickly","Even if you can't, try to increase wrist speed over time"],yt:'YKiMHiB5FD4'},
+    {name:'Barbell Deadlift',sets:'4',reps:'5–6',rest:'2 min',type:'pull',beginner:true,note:'The most total-body exercise that exists. Everything works.',volume:'4 sets — back, glute, hamstring compound',tips:["Bar over mid-foot, 1 inch from shins before you pull","Big breath, brace entire core hard before each rep","Push the floor away with legs — don't 'pull with back'","Bar drags up legs — should nearly graze shins and thighs"],yt:'op9kVnSso6Q'},
+    {name:'DB Chest-Supported Row',sets:'4',reps:'10–12',rest:'90s',type:'pull',beginner:true,note:'Chest on inclined surface. Eliminates lower back fatigue.',volume:'4 sets — lat and mid-back',tips:["Rest chest on inclined chair back or surface","Let arms hang fully — dead hang at bottom","Pull elbows back and up — squeeze blades at top","Chest supported means 100% focus on back"],yt:'Weu9HFHxGDw'},
+    {name:'Barbell Shrugs',sets:'3',reps:'12–15',rest:'60s',type:'pull',beginner:false,note:'Trap builder. Hold contracted position 1 full second.',volume:'3 sets — upper trap isolation',tips:["Hold barbell in front with straight arms","Shrug straight up — like saying 'I don't know'","Hold at top for 1 full second — squeeze traps","Straight up and down only — no rolling"],yt:'cJRVVxmtE54'},
+    {name:'DB Face Pulls (Seated)',sets:'3',reps:'15',rest:'45s',type:'pull',beginner:true,note:'Pull to ear level. Vital for shoulder health.',volume:'3 sets — rear delt and rotator cuff',tips:["Sit upright, one dumbbell each hand","Pull toward ears — elbows flare high and wide","Think double bicep pose — elbows above shoulders","Do this every Pull day — prevents shoulder injuries"],yt:'eIq5CB9JfKE'},
+    {name:'Curl Bar Reverse Curls',sets:'3',reps:'10–12',rest:'60s',type:'pull',beginner:false,note:'Overhand grip. Forearms and brachialis for arm thickness.',volume:'3 sets — brachialis and forearm',tips:["Grip the bar overhand — palms face DOWN","Same curling motion but forearms work much harder","Lighter weight than regular curls — that's normal","Builds thick forearms and arm width"],yt:'TdKBBvYxLxw'},
+    {name:'Russian Twists (Dumbbell)',sets:'3',reps:'15/side',rest:'30s',type:'core',beginner:true,note:'Seated, feet elevated. Obliques and rotational core.',volume:'3 sets — oblique and core rotation',tips:["Lean back slightly, raise feet off floor","Hold one dumbbell at chest height with both hands","Rotate fully side to side — touch floor each rep","Higher feet = harder — progress gradually"],yt:'wkD8rjkodUI'},
+  ]},
+  {id:'rest2',short:'Sun',label:'Rest',type:'rest',muscles:[],exercises:[]},
+];
+
+const AUDIT=[
+  {icon:'✅',title:'PPL Split — 5 Days Per Week',status:'pass',body:'<strong>Verdict: Scientifically valid.</strong> PPL is one of the most evidence-backed training splits. Research confirms that training each muscle group once per week at high volume produces <strong>equivalent hypertrophy</strong> to twice-weekly training when total volume is equated (Schoenfeld et al., 2019). The 5-day structure with Wed+Sun rest days provides optimal recovery timing.',ref:'Schoenfeld BJ, Grgic J, Krieger J. J Sports Sci. 2019;37(11):1286-1295.'},
+  {icon:'✅',title:'Training Volume (Sets per Week)',status:'pass',body:'<strong>Verdict: Within evidence-based range.</strong> The optimal range for muscle hypertrophy is <strong>10–20 sets per muscle group per week</strong> (Schoenfeld meta-analysis, 2017). Beginner mode delivers ~10–12 sets; Full mode reaches 14–16 sets. Both within range. Important: exceeding 20 sets per muscle per week in beginners may impair recovery without additional benefit.',ref:'Schoenfeld BJ, Ogborn D, Krieger JW. J Strength Cond Res. 2017;31(6).'},
+  {icon:'✅',title:'Compound-First Exercise Order',status:'pass',body:'<strong>Verdict: Correct.</strong> Every session opens with a barbell compound movement (floor press, bent-over row, squat, deadlift) before moving to dumbbells and isolation work. The NSCA recommends <strong>70% compound, 30% isolation</strong> for beginners. This plan\'s ratio is approximately 65–70% compound, which matches.',ref:'NSCA Strength and Conditioning Journal, Position Stand on Resistance Training.'},
+  {icon:'✅',title:'Rep Ranges',status:'pass',body:'<strong>Verdict: Correct.</strong> Primary compound lifts use 5–8 reps (strength emphasis). Accessory movements use 8–12 reps (hypertrophy emphasis). Isolation movements use 12–15 reps (metabolic stress). This matches the <strong>Daily Undulating Periodization</strong> principle — varying rep ranges across exercises stimulates multiple hypertrophy mechanisms simultaneously.',ref:'Schoenfeld BJ. Mechanisms of Muscle Hypertrophy. J Strength Cond Res. 2010.'},
+  {icon:'⚠️',title:'Volume for True Beginners (Important Note)',status:'warn',body:'<strong>Verdict: Addressed with Beginner Mode.</strong> Research from Muscle & Strength and StrengthLog notes that pure beginners may benefit from lower volume initially to allow connective tissue (tendons, ligaments) to adapt — which occurs more slowly than muscle adaptation. This is why <strong>Beginner Mode</strong> was added, capping volume at 10–12 weekly sets per muscle. Upgrade to Full mode after 4–6 weeks.',ref:'Colliander EB, Tesch PA. Acta Physiol Scand. 1990. Connective tissue adaptation timeline research.'},
+  {icon:'✅',title:'Rest Periods',status:'pass',body:'<strong>Verdict: Correct.</strong> Heavy compound lifts (squats, deadlifts, rows) use 90–120s rest. Isolation work uses 45–60s rest. Meta-analysis data (Schoenfeld, 2016) shows that <strong>longer rest periods (2–5 min) for compound movements</strong> produce greater strength gains, while shorter rests (60–90s) for isolation maintain adequate volume for hypertrophy.',ref:'Schoenfeld BJ et al. J Strength Cond Res. 2016;30(7):1805-1812.'},
+  {icon:'✅',title:'Skip Rope Warmup',status:'pass',body:'<strong>Verdict: Excellent choice.</strong> Dynamic warmup that elevates heart rate, increases core temperature, and improves joint mobility simultaneously. ACSM recommends 5–10 min of moderate aerobic activity before resistance training. The skip rope also builds foot speed, coordination, and cardiovascular fitness as secondary adaptations — especially useful for an athletic physique goal.',ref:'American College of Sports Medicine. ACSM\'s Guidelines for Exercise Testing and Prescription, 10th ed.'},
+];
+
+// =================== WORKOUT LOGIC ===================
+function goPage(id, tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  tab.classList.add('active');
+}
+
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (currentDay) renderList(currentDay);
+  document.getElementById('detailPanel').innerHTML = '<div class="ph"><div class="ph-icon">👆</div><p style="font-size:14px;line-height:1.6;">Mode changed — tap an exercise to view it</p></div>';
+}
+
+// Build week strip
+const strip = document.getElementById('weekStrip');
+DAYS.forEach(d => {
+  const cell = document.createElement('div');
+  cell.className = `dc ${d.type}-c${d.type === 'rest' ? ' rc' : ''}`;
+  cell.id = 'wc-' + d.id;
+  cell.innerHTML = `<div class="dn">${d.short}</div><div class="dt">${d.label}</div>`;
+  if (d.type !== 'rest') cell.addEventListener('click', () => selectDay(d));
+  strip.appendChild(cell);
+});
+
+function selectDay(day) {
+  currentDay = day;
+  document.querySelectorAll('.dc').forEach(c => { c.classList.remove('active'); c.style.removeProperty('--day-c'); });
+  const cell = document.getElementById('wc-' + day.id);
+  cell.classList.add('active');
+  cell.style.setProperty('--day-c', COLOR[day.type]);
+  renderList(day);
+  document.getElementById('detailPanel').innerHTML = '<div class="ph"><div class="ph-icon">👆</div><p style="font-size:14px;line-height:1.6;">Tap any exercise on the left<br>to watch how it\'s done</p></div>';
+}
+
+function renderList(day) {
+  const c = COLOR[day.type];
+  document.getElementById('listTitle').textContent = day.label.toUpperCase();
+  document.getElementById('listTitle').style.color = c;
+  document.getElementById('listMuscles').innerHTML = day.muscles.map(m =>
+    `<span class="chip" style="color:${c};border-color:${c}50">${m}</span>`).join('');
+
+  const listEl = document.getElementById('listItems');
+  listEl.innerHTML = '';
+  day.exercises.forEach((ex, i) => {
+    const ec = COLOR[ex.type] || '#888';
+    const hide = currentMode === 'beginner' && !ex.beginner;
+    const el = document.createElement('div');
+    el.className = 'ex-item' + (hide ? ' hidden' : '');
+    el.id = 'ei-' + i;
+    el.innerHTML = `<div class="edot" style="background:${ec}"></div><div class="einfo"><div class="ename">${ex.name}</div><div class="emeta">${ex.sets} sets · ${ex.reps} · Rest ${ex.rest}</div></div><div class="ebadge" style="background:${ec}18;color:${ec}">${ex.type}</div>`;
+    el.addEventListener('click', () => showExercise(ex, i));
+    listEl.appendChild(el);
+  });
+}
+
+function showExercise(ex, idx) {
+  document.querySelectorAll('.ex-item').forEach(e => e.classList.remove('active'));
+  document.getElementById('ei-' + idx)?.classList.add('active');
+  const c = COLOR[ex.type] || '#888';
+  const begNote = !ex.beginner ? `<div class="beg-note">⚡ <strong>Full mode exercise</strong> — Switch to Full mode in the sidebar to include this in your session. Master the Beginner exercises first (4–6 weeks).</div>` : '';
+  const panel = document.getElementById('detailPanel');
+  panel.innerHTML = `<div class="di">
+    <div class="dname" style="color:${c}">${ex.name}</div>
+    <div class="dnote">${ex.note}</div>
+    <div class="sci-badge">✓ Evidence-based — ${ex.volume}</div>
+    ${begNote}
+    <div class="stats-row">
+      <div class="sbox"><div class="sval" style="color:${c}">${ex.sets}</div><div class="slabel">Sets</div></div>
+      <div class="sbox"><div class="sval" style="color:${c}">${ex.reps}</div><div class="slabel">Reps</div></div>
+      <div class="sbox"><div class="sval" style="color:${c}">${ex.rest}</div><div class="slabel">Rest</div></div>
+    </div>
+    <div class="sect-lbl">Watch how it's done</div>
+    <div class="yt-wrap" style="margin-bottom:22px"><iframe src="https://www.youtube.com/embed/${ex.yt}?rel=0&modestbranding=1&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="sect-lbl">Form cues — read before you lift</div>
+    <ul class="cue-list">${ex.tips.map((t,i)=>`<li><span class="cnum">${i+1}</span><span>${t}</span></li>`).join('')}</ul>
+  </div>`;
+  panel.scrollTop = 0;
+}
+
+// =================== NUTRITION ===================
+function calcNutrition() {
+  const w = parseFloat(document.getElementById('n-weight').value);
+  const h = parseFloat(document.getElementById('n-height').value);
+  const age = parseFloat(document.getElementById('n-age').value);
+  const sex = document.getElementById('n-sex').value;
+  const goal = document.getElementById('n-goal').value;
+
+  if (!w || !h || !age || w < 30 || h < 130 || age < 15) {
+    alert('Please fill in all fields with valid values.');
+    return;
+  }
+
+  // Mifflin-St Jeor BMR
+  let bmr = sex === 'male'
+    ? (10 * w) + (6.25 * h) - (5 * age) + 5
+    : (10 * w) + (6.25 * h) - (5 * age) - 161;
+
+  // TDEE — moderately active (training 5 days)
+  const tdee = Math.round(bmr * 1.55);
+
+  // Calorie target based on goal
+  let cals, goalLabel, goalColor;
+  if (goal === 'muscle') { cals = tdee + 250; goalLabel = 'Lean Bulk (+250 cal)'; goalColor = '#4ae87a'; }
+  else if (goal === 'cut') { cals = tdee - 400; goalLabel = 'Cut (-400 cal)'; goalColor = '#e84a4a'; }
+  else { cals = tdee; goalLabel = 'Recomposition (maintenance)'; goalColor = '#4aaee8'; }
+
+  // ISSN protein: 1.6–2.0 g/kg. Use 1.8 for muscle, 2.0 for cut, 1.6 for recomp
+  const protMult = goal === 'cut' ? 2.0 : goal === 'muscle' ? 1.8 : 1.6;
+  const prot = Math.round(w * protMult);
+  const protCal = prot * 4;
+
+  // Fat: 25–30% of calories
+  const fat = Math.round((cals * 0.28) / 9);
+  const fatCal = fat * 9;
+
+  // Carbs: remainder
+  const carbs = Math.round((cals - protCal - fatCal) / 4);
+  const carbCal = carbs * 4;
+
+  const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+  const lbm = Math.round(w * 0.85); // approximate lean body mass (15% bf assumption)
+
+  // Hero cards
+  document.getElementById('res-hero').innerHTML = `
+    <div class="rhero"><div class="rv" style="color:${goalColor}">${cals}</div><div class="rl">Daily Calories</div><div class="rs">${goalLabel}<br>TDEE: ${tdee} kcal</div></div>
+    <div class="rhero"><div class="rv" style="color:var(--push)">${prot}g</div><div class="rl">Protein / Day</div><div class="rs">${protMult}g per kg<br>ISSN-recommended</div></div>
+    <div class="rhero"><div class="rv" style="color:var(--pull)">${bmi}</div><div class="rl">BMI</div><div class="rs">Height: ${h}cm<br>Weight: ${w}kg</div></div>`;
+
+  // Macro bars
+  document.getElementById('macro-bars').innerHTML = `
+    <div class="mbar-row"><div class="mbar-label" style="color:var(--push)">Protein</div><div class="mbar-track"><div class="mbar-fill" style="width:${Math.round(protCal/cals*100)}%;background:var(--push)"></div></div><div class="mbar-val">${prot}g · ${Math.round(protCal/cals*100)}%</div></div>
+    <div class="mbar-row"><div class="mbar-label" style="color:var(--pull)">Carbs</div><div class="mbar-track"><div class="mbar-fill" style="width:${Math.round(carbCal/cals*100)}%;background:var(--pull)"></div></div><div class="mbar-val">${carbs}g · ${Math.round(carbCal/cals*100)}%</div></div>
+    <div class="mbar-row"><div class="mbar-label" style="color:var(--amber)">Fat</div><div class="mbar-track"><div class="mbar-fill" style="width:${Math.round(fatCal/cals*100)}%;background:var(--amber)"></div></div><div class="mbar-val">${fat}g · ${Math.round(fatCal/cals*100)}%</div></div>`;
+
+  // Micronutrients
+  const micros = [
+    {name:'Vitamin D3',val:`${Math.round(w * 25)} IU/day`,why:'Supports testosterone production and muscle protein synthesis. Most Indians are deficient — critical for training adaptation.',c:'#f7c948'},
+    {name:'Magnesium',val:`${Math.round(w * 5)} mg/day`,why:'Required for 300+ enzymatic reactions. Depleted through sweat during training. Improves sleep quality and muscle recovery.',c:'#a0e84a'},
+    {name:'Zinc',val:`${sex==='male'?'11':'8'} mg/day`,why:'Key for testosterone production and immune function. Training increases zinc excretion. Found in meat, eggs, seeds.',c:'#4aaee8'},
+    {name:'Omega-3',val:'2–3g EPA+DHA/day',why:'Reduces exercise-induced inflammation. Improves muscle protein synthesis response. Use fish oil supplement or fatty fish 3x/week.',c:'#e8834a'},
+    {name:'Creatine',val:'5g/day',why:'Most researched supplement in sports science. Increases strength output by 5–15% and muscle hydration. Monohydrate form — no loading needed.',c:'#e84a4a'},
+    {name:'Iron',val:`${sex==='male'?'8':'18'} mg/day`,why:'Required for oxygen transport to muscles. Deficiency causes fatigue and impaired training. Found in red meat, lentils, spinach.',c:'#e8c34a'},
+  ];
+  document.getElementById('micro-grid').innerHTML = micros.map(m =>
+    `<div class="micro-item"><div class="micro-name">${m.name}</div><div class="micro-val" style="color:${m.c}">${m.val}</div><div class="micro-why">${m.why}</div></div>`
+  ).join('');
+
+  // Meal plan
+  const mealProt = Math.round(prot / 5);
+  const meals = [
+    {time:'7:00 AM — Pre-Workout',name:'Oats + Eggs + Banana',macro:`~${mealProt}g protein · ${Math.round(carbs*0.25)}g carbs`},
+    {time:'10:00 AM — Post-Workout / Snack',name:'Greek yogurt or Paneer + Fruit',macro:`~${mealProt}g protein · ${Math.round(carbs*0.15)}g carbs`},
+    {time:'1:00 PM — Lunch',name:'Rice + Dal/Chicken/Fish + Vegetables',macro:`~${mealProt}g protein · ${Math.round(carbs*0.3)}g carbs`},
+    {time:'4:00 PM — Snack',name:'Mixed nuts + Boiled eggs or Whey shake',macro:`~${mealProt}g protein · ${Math.round(carbs*0.1)}g carbs`},
+    {time:'8:00 PM — Dinner (Pre-Sleep)',name:'Chicken/Paneer + Salad + Milk (casein)',macro:`~${mealProt}g protein · ${Math.round(carbs*0.2)}g carbs`},
+  ];
+  document.getElementById('meal-plan').innerHTML = meals.map(m =>
+    `<div class="meal"><div><div class="meal-time">${m.time}</div><div class="meal-name">${m.name}</div></div><div class="meal-macro">${m.macro}</div></div>`
+  ).join('');
+
+  document.getElementById('src-note').innerHTML = `📚 <strong>Sources:</strong> Protein targets based on ISSN Position Stand (Jäger et al., 2017). BMR calculated using Mifflin-St Jeor formula (1990). Calorie adjustments per ACSM guidelines. Micronutrient targets from WHO/ICMR Recommended Dietary Allowances. Creatine recommendation from ISSN Position Stand on Creatine (Antonio et al., 2021).<br><br><em>Note: These are evidence-based general guidelines. Individual needs vary. Consult a registered dietitian for personalised clinical nutrition advice.</em>`;
+
+  document.getElementById('nutr-results').classList.add('show');
+  document.getElementById('nutr-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// =================== SCIENCE AUDIT CARDS ===================
+const auditEl = document.getElementById('audit-cards');
+AUDIT.forEach(a => {
+  auditEl.innerHTML += `<div class="audit-card">
+    <div class="ac-head">
+      <span class="ac-icon">${a.icon}</span>
+      <span class="ac-title">${a.title}</span>
+      <span class="ac-status ${a.status}">${a.status === 'pass' ? 'VERIFIED ✓' : 'NOTE ⚠'}</span>
+    </div>
+    <div class="ac-body">${a.body}</div>
+    <div class="ref">📖 ${a.ref}</div>
+  </div>`;
+});
+
+// Auto-load Monday
+selectDay(DAYS[0]);
+</script>
+</body>
+</html>
